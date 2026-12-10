@@ -12,8 +12,9 @@
 }
 
 #sr-modal-view .modal-close-button,
+#sr-modal-view .modal-header-button,
 #sr-modal-view .modal-header {
-    display: none;
+    display: none !important;
 }
 
 body:not(.is-mobile) #sr-modal-view {

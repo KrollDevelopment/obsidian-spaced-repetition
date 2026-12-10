@@ -49,15 +49,10 @@ export default class DeckListHeaderComponent {
         // If we don't have a close modal, we don't need the close button
         if (closeModal === undefined) return;
 
-        const closeButtonClasses = [
-            "sr-modal-close-button",
-            EmulatedPlatform().isPhone || Platform.isPhone ? "mod-raised" : "clickable-icon",
-        ];
-
-        if (EmulatedPlatform().isPhone || Platform.isPhone) {
-            closeButtonClasses.push("mod-raised");
-            closeButtonClasses.push("clickable-icon");
-        }
+        const closeButtonClasses =
+            EmulatedPlatform().isPhone || Platform.isPhone
+                ? ["mod-raised", "clickable-icon"]
+                : ["clickable-icon"];
 
         new ModalCloseButtonComponent(
             this.header,
