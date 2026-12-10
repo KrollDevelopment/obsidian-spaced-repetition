@@ -15,6 +15,8 @@ export interface IBaseLocale {
     BACK: string;
     SKIP: string;
     EDIT_CARD: string;
+    EDIT_CARD_FRONT: string;
+    EDIT_CARD_BACK: string;
     RESET_CARD_PROGRESS: string;
     HARD: string;
     GOOD: string;

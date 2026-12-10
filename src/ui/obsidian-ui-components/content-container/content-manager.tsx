@@ -376,40 +376,44 @@ export default class ContentManager {
         if (this.reviewSequencer === null) return;
         const currentCard: Card | null = this.reviewSequencer.currentCard;
         const currentQ: Question = this.reviewSequencer.currentQuestion;
+        if (currentCard === null) return;
 
         // Just the question/answer text; without any preceding topic tag
         const textPrompt = currentQ.questionText.actualQuestion;
         const currentUIState = this.uiManager.uiState;
         this.uiManager.setUIState(UIState.EditModal);
-        const editModal = FlashcardEditModal.Prompt(
-            this.app,
-            this.settings,
-            currentCard,
-            textPrompt,
-            currentQ.questionText.textDirection,
-        );
-        await editModal
-            .then(async (modifiedCardText) => {
-                if (this.reviewSequencer === null) return;
-                await this.reviewSequencer.updateCurrentQuestionTextAndCards(modifiedCardText);
-                this.uiManager.setUIState(currentUIState);
+        try {
+            const modifiedCardText = await FlashcardEditModal.Prompt(
+                this.app,
+                this.settings,
+                currentCard,
+                textPrompt,
+                currentQ.questionText.textDirection,
+            );
+            if (this.reviewSequencer === null) return;
+            await this.reviewSequencer.updateCurrentQuestionTextAndCards(modifiedCardText);
+            this.uiManager.setUIState(currentUIState);
 
-                if (this.sessionData !== null) {
-                    if (this.uiManager.uiState === UIState.CardFront) {
-                        await this.cardContainer.drawCardFront(this.sessionData, this.settings);
-                    }
-
-                    if (this.uiManager.uiState === UIState.CardBack) {
-                        await this.cardContainer.drawBack(
-                            this.sessionData,
-                            this.reviewMode,
-                            this.settings,
-                            this._determineButtonSchedule.bind(this),
-                        );
-                    }
+            if (this.sessionData !== null) {
+                if (this.uiManager.uiState === UIState.CardFront) {
+                    await this.cardContainer.drawCardFront(this.sessionData, this.settings);
                 }
-            })
-            .catch((reason) => console.log(reason));
+
+                if (this.uiManager.uiState === UIState.CardBack) {
+                    await this.cardContainer.drawBack(
+                        this.sessionData,
+                        this.reviewMode,
+                        this.settings,
+                        this._determineButtonSchedule.bind(this),
+                    );
+                }
+            }
+        } catch (reason) {
+            this.uiManager.setUIState(currentUIState);
+            if (reason !== t("NO_INPUT")) {
+                console.warn("SR: Error editing card:", reason);
+            }
+        }
     }
 
     public async _jumpToCurrentCard(): Promise<void> {

@@ -3,6 +3,10 @@ import { App, ButtonComponent, Modal } from "obsidian";
 
 import { Card } from "src/data/data-structures/card/card";
 import { CardType } from "src/data/data-structures/card/questions/question";
+import {
+    joinEditedQuestion,
+    splitQuestionForEdit,
+} from "src/data/data-structures/card/questions/question-type";
 import { SRSettings } from "src/data/settings";
 import { t } from "src/lang/helpers";
 import { TextDirection } from "src/utils/strings";
@@ -20,7 +24,6 @@ export class FlashcardEditModal extends Modal {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     private rejectPromise: ((reason?: any) => void) | null = null;
     private didSaveChanges = false;
-    private readonly modalText: string;
     private textDirection: TextDirection;
     private textFront: string = "";
     private textBack: string = "";
@@ -54,34 +57,16 @@ export class FlashcardEditModal extends Modal {
     ) {
         super(app);
 
-        this.modalText = existingText;
         this.changedText = existingText;
         this.textDirection = textDirection;
         this.currentCard = currentCard;
 
-        // Select the separator used
+        // Split question/answer using the same separator rules as the card parser
         this.cardType = this.currentCard.question.questionType;
-        this.separator = this.getSeparatorFromCardType(this.cardType, settings);
-
-        if (this.separator !== null) {
-            this.textFront = this.currentCard.question.questionText.actualQuestion.split(
-                this.separator,
-            )[0];
-            this.textBack = this.currentCard.question.questionText.actualQuestion.split(
-                this.separator,
-            )[1];
-
-            if (
-                this.cardType === CardType.MultiLineBasic ||
-                this.cardType === CardType.MultiLineReversed
-            ) {
-                this.textBack = this.textBack.trimStart();
-                this.textFront = this.textFront.trimEnd();
-            }
-        } else {
-            this.textFront = this.modalText;
-            this.textBack = "";
-        }
+        const parsedEditText = splitQuestionForEdit(this.cardType, existingText, settings);
+        this.textFront = parsedEditText.front;
+        this.textBack = parsedEditText.back;
+        this.separator = parsedEditText.separator;
 
         this.waitForClose = new Promise<string>((resolve, reject) => {
             this.resolvePromise = resolve;
@@ -98,9 +83,15 @@ export class FlashcardEditModal extends Modal {
         title.setText(t("EDIT_CARD"));
         title.addClass("sr-title");
 
+        if (this.separator !== null) {
+            const frontLabel = this.contentEl.createDiv();
+            frontLabel.setText(t("EDIT_CARD_FRONT"));
+            frontLabel.addClass("sr-edit-label");
+        }
+
         this.textAreaFront = this.contentEl.createEl("textarea");
         this.textAreaFront.addClass("sr-input");
-        this.textAreaFront.setText(this.textFront);
+        this.textAreaFront.value = this.textFront;
         this.textAreaFront.addEventListener("keydown", this.keyListenerCallback);
         this.textAreaFront.addEventListener("input", this.emptyListenerCallback);
 
@@ -108,12 +99,18 @@ export class FlashcardEditModal extends Modal {
             this.textAreaFront.setAttribute("dir", "rtl");
         }
 
+        if (this.separator !== null) {
+            const backLabel = this.contentEl.createDiv();
+            backLabel.setText(t("EDIT_CARD_BACK"));
+            backLabel.addClass("sr-edit-label");
+        }
+
         this.textAreaBack = this.contentEl.createEl("textarea");
         this.textAreaBack.addClass("sr-input");
         if (this.separator === null) {
             this.textAreaBack.addClass("sr-is-hidden");
         } else {
-            this.textAreaBack.setText(this.textBack);
+            this.textAreaBack.value = this.textBack;
             this.textAreaBack.addEventListener("keydown", this.keyListenerCallback);
             this.textAreaBack.addEventListener("input", this.emptyListenerCallback);
 
@@ -135,6 +132,7 @@ export class FlashcardEditModal extends Modal {
         });
 
         this.saveButton = saveButton;
+        this.updateSaveButtonState();
 
         const button = response.createEl("button");
         button.addClasses(["sr-response-button", "sr-dummy-button"]);
@@ -177,14 +175,23 @@ export class FlashcardEditModal extends Modal {
 
     private cancelClickCallback = (_: MouseEvent) => this.close();
 
-    private emptyListenerCallback = (_: Event) => {
+    private isInputInvalid(): boolean {
         const isBackEmpty =
             this.textAreaBack === null || this.separator === null
                 ? false
-                : this.textAreaBack.value.length === 0;
-        const isFrontEmpty = this.textAreaFront !== null && this.textAreaFront.value.length === 0;
+                : this.textAreaBack.value.trim().length === 0;
+        const isFrontEmpty =
+            this.textAreaFront !== null && this.textAreaFront.value.trim().length === 0;
 
-        this.saveButton.setDisabled(isBackEmpty || isFrontEmpty);
+        return isBackEmpty || isFrontEmpty;
+    }
+
+    private updateSaveButtonState(): void {
+        this.saveButton.setDisabled(this.isInputInvalid());
+    }
+
+    private emptyListenerCallback = (_: Event) => {
+        this.updateSaveButtonState();
     };
 
     private keyListenerCallback = (evt: KeyboardEvent) => {
@@ -207,28 +214,14 @@ export class FlashcardEditModal extends Modal {
     };
 
     private save() {
+        if (this.isInputInvalid()) return;
         this.didSaveChanges = true;
-        this.changedText = this.textAreaFront.value;
-        if (this.separator) {
-            // New line at end of Front
-            if (
-                (this.cardType === CardType.MultiLineBasic ||
-                    this.cardType === CardType.MultiLineReversed) &&
-                !this.textAreaFront.value.endsWith("\n")
-            ) {
-                this.changedText += "\n";
-            }
-            this.changedText += this.separator;
-            // New line at start of Back
-            if (
-                (this.cardType === CardType.MultiLineBasic ||
-                    this.cardType === CardType.MultiLineReversed) &&
-                !this.textAreaBack.value.startsWith("\n")
-            ) {
-                this.changedText += "\n";
-            }
-            this.changedText += this.textAreaBack.value;
-        }
+        this.changedText = joinEditedQuestion(
+            this.cardType,
+            this.textAreaFront.value,
+            this.textAreaBack.value,
+            this.separator,
+        );
         this.close();
     }
 
@@ -248,21 +241,6 @@ export class FlashcardEditModal extends Modal {
         if (this.textAreaBack !== null) {
             this.textAreaBack.removeEventListener("keydown", this.keyListenerCallback);
             this.textAreaBack.removeEventListener("input", this.emptyListenerCallback);
-        }
-    }
-
-    private getSeparatorFromCardType(cardType: CardType, settings: SRSettings): string | null {
-        switch (cardType) {
-            case CardType.SingleLineBasic:
-                return settings.singleLineCardSeparator;
-            case CardType.SingleLineReversed:
-                return settings.singleLineReversedCardSeparator;
-            case CardType.MultiLineBasic:
-                return settings.multilineCardSeparator;
-            case CardType.MultiLineReversed:
-                return settings.multilineReversedCardSeparator;
-            case CardType.Cloze:
-                return null;
         }
     }
 }

@@ -19,6 +19,8 @@ const en: IBaseLocale = {
     BACK: "Back",
     SKIP: "Skip",
     EDIT_CARD: "Edit Card",
+    EDIT_CARD_FRONT: "Question",
+    EDIT_CARD_BACK: "Answer",
     RESET_CARD_PROGRESS: "Reset card's progress",
     HARD: "Hard",
     GOOD: "Good",

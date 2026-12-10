@@ -15,6 +15,78 @@ export class CardFrontBack {
     }
 }
 
+export interface EditableCardText {
+    front: string;
+    back: string;
+    separator: string | null;
+}
+
+export function getCardSeparator(cardType: CardType, settings: SRSettings): string | null {
+    switch (cardType) {
+        case CardType.SingleLineBasic:
+            return settings.singleLineCardSeparator;
+        case CardType.SingleLineReversed:
+            return settings.singleLineReversedCardSeparator;
+        case CardType.MultiLineBasic:
+            return settings.multilineCardSeparator;
+        case CardType.MultiLineReversed:
+            return settings.multilineReversedCardSeparator;
+        case CardType.Cloze:
+            return null;
+    }
+}
+
+export function splitQuestionForEdit(
+    cardType: CardType,
+    actualQuestion: string,
+    settings: SRSettings,
+): EditableCardText {
+    const separator = getCardSeparator(cardType, settings);
+    if (separator === null) {
+        return { front: actualQuestion, back: "", separator: null };
+    }
+
+    if (cardType === CardType.MultiLineBasic || cardType === CardType.MultiLineReversed) {
+        const lines = actualQuestion.replaceAll("\r\n", "\n").split("\n");
+        const lineIdx = findLineIndexOfSearchStringIgnoringWs(lines, separator);
+        if (lineIdx < 0) {
+            return { front: actualQuestion, back: "", separator: null };
+        }
+        return {
+            front: lines.slice(0, lineIdx).join("\n"),
+            back: lines.slice(lineIdx + 1).join("\n"),
+            separator,
+        };
+    }
+
+    const idx = actualQuestion.indexOf(separator);
+    if (idx < 0) {
+        return { front: actualQuestion, back: "", separator: null };
+    }
+    return {
+        front: actualQuestion.substring(0, idx),
+        back: actualQuestion.substring(idx + separator.length),
+        separator,
+    };
+}
+
+export function joinEditedQuestion(
+    cardType: CardType,
+    front: string,
+    back: string,
+    separator: string | null,
+): string {
+    if (separator === null) {
+        return front;
+    }
+
+    if (cardType === CardType.MultiLineBasic || cardType === CardType.MultiLineReversed) {
+        return `${front}\n${separator}\n${back}`;
+    }
+
+    return `${front}${separator}${back}`;
+}
+
 export class CardFrontBackUtil {
     static expand(
         questionType: CardType,
