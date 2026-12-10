@@ -1,6 +1,4 @@
 import "src/ui/obsidian-ui-components/content-container/deck-container/deck-container.css";
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-import h from "vhtml";
 
 import { Deck } from "src/data/data-structures/deck/deck";
 import { SRSettings } from "src/data/settings";

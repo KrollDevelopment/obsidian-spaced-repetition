@@ -13,8 +13,6 @@ import {
     Tooltip,
 } from "chart.js";
 import { Setting, SettingGroup } from "obsidian";
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-import h from "vhtml";
 
 import { DataManager } from "src/data/data-manager";
 import { Stats } from "src/data/data-structures/deck/stats";

@@ -1,6 +1,3 @@
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-import h from "vhtml";
-
 import { DataManager } from "src/data/data-manager";
 import { SettingsManager } from "src/data/settings-manager";
 import { t } from "src/lang/helpers";
