@@ -26,7 +26,7 @@ An Obsidian plugin (TypeScript, desktop **and** mobile) for spaced repetition:
 | `src/parser.ts`             | `Parser`: extracts questions (cards) from note text. Pure-ish, heavily tested.                                                                                                                                                                                                                                           |
 | `src/data/`                 | Core data layer. `core.ts` (`OsrCore`) orchestrates vault processing; `data-manager.ts` is the facade used by the plugin; `settings.ts` (+`settings-manager.ts`) holds the `SRSettings` schema & defaults; `plugin-data*.ts` persists bury list & misc state to plugin data.json.                                        |
 | `src/data/data-structures/` | `deck/` (Deck tree, topic paths, stats), `card/` (Question, postponement/bury list), `file/` (`SRNoteTFile` — note + schedule read/write).                                                                                                                                                                               |
-| `src/data/data-store/`      | Storage abstraction (`DataStore` base + `NotesDataStore`). **WIP**: `WIP_DataStores.zip` is unreferenced work-in-progress, not part of the build.                                                                                                                                                                        |
+| `src/data/data-store/`      | Storage abstraction (`DataStore` base + `NotesDataStore`).                                                                                                                                                                                                                                                               |
 | `src/scheduling/`           | `flashcard-review-sequencer.ts` (review session state machine: Review/Cram/Edit modes), `due-date-histogram.ts`, `reminder-manager.ts`, `algorithms/` (`base/`, `osr/` SM-2, `fsrs/`).                                                                                                                                   |
 | `src/note/`                 | Whole-note side: `note-parser`, `note-question-parser` (frontmatter + SR comments), `note-review-queue`, `note-ease-list`, `next-note-review-handler`.                                                                                                                                                                   |
 | `src/ui/`                   | All UI. **Not React** — despite `.tsx` extensions, no JSX/vhtml is used; components build real DOM imperatively with Obsidian helpers (`createDiv`, `createEl`, `Setting`, `activeDocument.createElement`). `ui-manager.tsx` coordinates tab views, sidebar (note review queue), status bar, modals, and settings pages. |
@@ -82,8 +82,8 @@ Constants live in `src/data/constants.ts`. The same format is read **and** writt
 
 ```bash
 pnpm install          # install dependencies
-pnpm dev              # esbuild watch mode (builds to build/main.js, CSS → styles.css)
-pnpm build            # typecheck (tsc -noEmit) + production bundle
+pnpm dev              # esbuild watch mode (outputs main.js, styles.css, manifest.json to build/ + root styles.css)
+pnpm build            # typecheck (tsc -noEmit) + production bundle to build/ + root styles.css
 pnpm test             # jest (with coverage)
 pnpm lint             # prettier --check + eslint
 pnpm format           # prettier --write + eslint --fix
@@ -92,7 +92,7 @@ pnpm validate         # format + lint + test (run locally before committing)
 
 - **Single test**: `pnpm jest tests/unit/parser.test.ts -t "test name pattern"`
 - **Validation**: always run `pnpm validate` locally before committing — it includes Prettier, ESLint, and the full Jest suite with coverage thresholds (92% statements / 88% branches). (Automated `pre-commit` hooks and GitHub Actions workflows have been removed from this personal fork.)
-- **Manual testing**: build (`pnpm build`), then drop `build/main.js` (as `main.js`) + `manifest.json` + `styles.css` into a test vault's `.obsidian/plugins/obsidian-spaced-repetition/`. Ready-made vaults are in `tests/vaults/`.
+- **Manual testing**: build (`pnpm build` or `pnpm dev`), then copy or symlink `build/main.js`, `build/styles.css`, and `build/manifest.json` into a test vault's `.obsidian/plugins/obsidian-spaced-repetition/` (keep the plugin folder real so `data.json` stays safe). Ready-made vaults are in `tests/vaults/`.
 - **Versioning**: `package.json` `version` and `manifest.json` `version` must stay in sync; `versions.json` maps plugin versions to minimum Obsidian versions.
 
 ## Code Conventions
@@ -126,10 +126,9 @@ Known debts and landmines (each marked with a `TODO` in the code, or documented 
 4. **`sr-file.ts`**: `getAllTagsFromText` has a TODO — tags aren't read from an empty cache there.
 5. **`note-question-parser.ts`**: TODO to replace the question hash with a block id (`^sr-id-...`) for stable card identity across edits.
 6. **`DataManager`** is a god-object holding `pluginDataManager` + `settingsManager` (marked TODO for refactoring) and exposes a deprecated `data` getter.
-7. **`WIP_DataStores.zip`** inside `src/data/data-store/` is git-tracked but unreferenced work-in-progress, not build input. Don't delete casually, don't build from it.
-8. **`DEBUG_MODE_ENABLED`** in `src/data/constants.ts` flips the platform-emulation / error-hiding workaround in dev.
-9. **Unused locale keys**: `IBaseLocale` and translations still contain some keys for unshipped/removed settings; keep all locales in sync with `IBaseLocale`.
-10. **Regex constants are the contract**: `src/data/constants.ts` (`ALL_SR_COMMENT_FINDER`, `SM2_SCHEDULE_INFO_EXTRACTOR`, `MULTI_SCHEDULING_EXTRACTOR`, ...) and `src/utils/comment-parser.ts` are shared between readers, writers, and tests. Update all sides together.
+7. **`DEBUG_MODE_ENABLED`** in `src/data/constants.ts` flips the platform-emulation / error-hiding workaround in dev.
+8. **Unused locale keys**: `IBaseLocale` and translations still contain some keys for unshipped/removed settings; keep all locales in sync with `IBaseLocale`.
+9. **Regex constants are the contract**: `src/data/constants.ts` (`ALL_SR_COMMENT_FINDER`, `SM2_SCHEDULE_INFO_EXTRACTOR`, `MULTI_SCHEDULING_EXTRACTOR`, ...) and `src/utils/comment-parser.ts` are shared between readers, writers, and tests. Update all sides together.
 
 ## Suggested Approach for Cleanup Tasks
 

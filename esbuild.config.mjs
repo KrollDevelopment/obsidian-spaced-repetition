@@ -8,26 +8,33 @@ import process from "process";
 
 const prod = process.argv[2] === "production";
 
-// The published plugin expects CSS at the repository root, not under build/.
-// We also normalize the generated stylesheet through Prettier so CI does not
-// fail on formatting differences introduced by the bundler output.
-const moveToRootPlugin = {
-    name: "move-to-root",
+// Keep build/ self-contained (main.js, styles.css, manifest.json) for direct
+// vault symlinking, while also writing Prettier-formatted styles.css at the repo root.
+const syncBuildAssetsPlugin = {
+    name: "sync-build-assets",
     setup(build) {
-        build.onEnd(async (_) => {
+        build.onEnd(async (result) => {
+            if (result.errors.length > 0) return;
+
             const cssFile = path.join("build", "main.css");
-            const targetFile = "styles.css";
+            const rootStylesFile = "styles.css";
+            const buildStylesFile = path.join("build", "styles.css");
 
             if (fs.existsSync(cssFile)) {
                 let contents = fs.readFileSync(cssFile, "utf8");
                 // Remove source map comment
                 contents = contents.replace(/\/\*#\s*sourceMappingURL=.*?\*\/\s*$/s, "");
-                contents = await prettier.format(contents, { filepath: targetFile });
-                fs.writeFileSync(targetFile, contents);
+                contents = await prettier.format(contents, { filepath: rootStylesFile });
+                fs.writeFileSync(rootStylesFile, contents);
+                fs.writeFileSync(buildStylesFile, contents);
                 fs.rmSync(cssFile);
 
-                console.log(`✓ CSS bundled to ${targetFile}`);
+                console.log(`✓ CSS bundled to ${rootStylesFile} and ${buildStylesFile}`);
             }
+
+            const buildManifestFile = path.join("build", "manifest.json");
+            fs.copyFileSync("manifest.json", buildManifestFile);
+            console.log(`✓ Manifest copied to ${buildManifestFile}`);
         });
     },
 };
@@ -46,7 +53,7 @@ const context = await esbuild.context({
     loader: {
         ".css": "css",
     },
-    plugins: [moveToRootPlugin],
+    plugins: [syncBuildAssetsPlugin],
 });
 
 if (prod) {
