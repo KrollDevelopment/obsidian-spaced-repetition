@@ -51,7 +51,7 @@ export interface SRSettings {
     showStatusBar: boolean;
     showCardStatusBarItem: boolean;
     showNoteStatusBarItem: boolean;
-    showUpdateAvailableStatusBarItem: boolean;
+    showUpdateAvailableStatusBarItem: boolean | undefined;
     initiallyExpandAllSubdecksInTree: boolean;
     showContextInCards: boolean;
     showIntervalInReviewButtons: boolean;
@@ -141,7 +141,7 @@ export const DEFAULT_SETTINGS: SRSettings = {
     showStatusBar: true,
     showCardStatusBarItem: true,
     showNoteStatusBarItem: true,
-    showUpdateAvailableStatusBarItem: true,
+    showUpdateAvailableStatusBarItem: undefined,
     initiallyExpandAllSubdecksInTree: true,
     showContextInCards: true,
     showIntervalInReviewButtons: true,
@@ -219,6 +219,10 @@ export function upgradeSettings(settings: SRSettings) {
 
     if (settings.disableFileMenuReviewOptions !== undefined) {
         settings.disableFileMenuReviewOptions = undefined;
+    }
+
+    if (settings.showUpdateAvailableStatusBarItem !== undefined) {
+        settings.showUpdateAvailableStatusBarItem = undefined;
     }
 
     if (settings.editLaterTag) {

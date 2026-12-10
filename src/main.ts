@@ -57,8 +57,9 @@ export default class SRPlugin extends Plugin {
                     noteReviewQueue,
                 );
 
-                await this.dataManager.initOSRCore(noteReviewQueue, async () => {
-                    await this.onOsrVaultDataChanged();
+                await this.dataManager.initOSRCore(noteReviewQueue, () => {
+                    this.onOsrVaultDataChanged();
+                    return Promise.resolve();
                 });
 
                 await this.uiManager.onLayoutReady();
@@ -155,8 +156,8 @@ export default class SRPlugin extends Plugin {
      *
      * Anything that needs to be updated in the UI because of this change should be done here.
      */
-    private async onOsrVaultDataChanged() {
-        await this.uiManager.updateStatusBar();
+    private onOsrVaultDataChanged(): void {
+        this.uiManager.updateStatusBar();
         if (this.dataManager.data.settings.enableNoteReviewPaneOnStartup) {
             this.uiManager.sidebarManager.redraw();
         }

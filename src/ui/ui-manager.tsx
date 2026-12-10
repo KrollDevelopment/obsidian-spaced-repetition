@@ -69,7 +69,7 @@ export class UIManager {
 
         this.sidebarManager = new SidebarManager(this.plugin, this.settingsManager);
 
-        this.statusBarManager = new StatusBarManager(this.plugin, this.settingsManager);
+        this.statusBarManager = new StatusBarManager(this.plugin);
 
         this.ribbonIcon = this.plugin.addRibbonIcon(
             "SpacedRepIcon",
@@ -97,7 +97,7 @@ export class UIManager {
         await this.sidebarManager.activateReviewQueueViewPanel();
         await this.plugin.dataManager.sync();
 
-        await this.statusBarManager.createStatusBarItems();
+        this.statusBarManager.createStatusBarItems();
 
         this.sidebarManager.init();
 
@@ -108,17 +108,16 @@ export class UIManager {
         this.removeSRFocusListener();
     }
 
-    public async updateStatusBar() {
+    public updateStatusBar(): void {
         if (this.plugin.dataManager.osrCore === null)
             throw new Error("SR plugin or OSR app core not initialized!!!");
 
         const settings = this.settingsManager.settings;
 
-        await this.statusBarManager.showStatusBarItems(
+        this.statusBarManager.showStatusBarItems(
             settings.showStatusBar,
             settings.showCardStatusBarItem,
             settings.showNoteStatusBarItem,
-            settings.showUpdateAvailableStatusBarItem,
         );
 
         if (settings.showStatusBar) {

@@ -266,8 +266,6 @@ const es: IBaseLocale = {
 
     // StatusBarManager.ts
     OPEN_DECK_FOR_REVIEW: "Open deck for review",
-    UPDATE_AVAILABLE: "Update available",
-
     // Statistics
     PERIOD_TITLE: "Period",
     PERIOD_DESC: "Period of time to display in the charts",
@@ -366,10 +364,6 @@ const es: IBaseLocale = {
     SHOW_NOTE_STATUS_BAR_ITEM: "Mostrar el elemento de la nota en la barra de estado",
     SHOW_NOTE_STATUS_BAR_ITEM_DESC:
         "Desactiva esto para ocultar el estado de revisión de la nota en la barra de estado de Obsidian",
-    SHOW_UPDATE_AVAILABLE_STATUS_BAR_ITEM:
-        "Mostrar el elemento de actualización disponible en la barra de estado",
-    SHOW_UPDATE_AVAILABLE_STATUS_BAR_ITEM_DESC:
-        "Desactiva esto para ocultar el elemento de actualización disponible en la barra de estado y para detener la comprobación del número de la versión más reciente",
     SWITCH_TO_FSRS_ALGORITHM: "¿Cambiar el algoritmo de las tarjetas a FSRS?",
     CONFIRM_FSRS_ALGORITHM_SWITCH:
         "¡Cambiar a FSRS puede provocar una pérdida de datos imprevista, ya que aún no está suficientemente probado! El cambio modifica cómo se formatean los datos de programación de las tarjetas a medida que se revisan. Esto significa que las tarjetas reescritas en el formato FSRS requerirán muchos más parámetros y, por tanto, un comentario de programación más largo e intrusivo. Se hace el mayor esfuerzo por mantener la compatibilidad hacia atrás con los comentarios de programación, por si quisieras volver a OSR. Esto significa que tus datos de programación se reescribirán al formato OSR en cuanto revises una tarjeta con OSR activado.",

@@ -183,8 +183,6 @@ export interface IBaseLocale {
     SHOW_CARD_STATUS_BAR_ITEM_DESC: string;
     SHOW_NOTE_STATUS_BAR_ITEM: string;
     SHOW_NOTE_STATUS_BAR_ITEM_DESC: string;
-    SHOW_UPDATE_AVAILABLE_STATUS_BAR_ITEM: string;
-    SHOW_UPDATE_AVAILABLE_STATUS_BAR_ITEM_DESC: string;
     SHOW_RIBBON_ICON: string;
     SHOW_RIBBON_ICON_DESC: string;
     ENABLE_FILE_MENU_REVIEW_OPTIONS: string;
@@ -275,7 +273,6 @@ export interface IBaseLocale {
 
     // StatusBarManager.ts
     OPEN_DECK_FOR_REVIEW: string;
-    UPDATE_AVAILABLE: string;
 
     // Statistics
     PERIOD_TITLE: string;

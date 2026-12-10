@@ -280,8 +280,6 @@ const de: IBaseLocale = {
 
     // StatusBarManager.ts
     OPEN_DECK_FOR_REVIEW: "Stapel zum Wiederholung öffnen",
-    UPDATE_AVAILABLE: "Update verfügbar",
-
     // Statistics
     PERIOD_TITLE: "Zeitraum",
     PERIOD_DESC: "Zeitraum, in dem die Diagramme angezeigt werden",

@@ -262,8 +262,6 @@ const ja: IBaseLocale = {
 
     // StatusBarManager.ts
     OPEN_DECK_FOR_REVIEW: "Open deck for review",
-    UPDATE_AVAILABLE: "Update available",
-
     // Statistics
     PERIOD_TITLE: "Period",
     PERIOD_DESC: "Period of time to display in the charts",

@@ -215,9 +215,6 @@ const he: IBaseLocale = {
     SHOW_NOTE_STATUS_BAR_ITEM: "הצגת פריט הפתק בשורת המצב",
     SHOW_NOTE_STATUS_BAR_ITEM_DESC:
         "כבה אפשרות זו כדי להסתיר את מצב חזרת הפתק בשורת המצב של Obsidian",
-    SHOW_UPDATE_AVAILABLE_STATUS_BAR_ITEM: 'הצגת פריט "עדכון זמין" בשורת המצב',
-    SHOW_UPDATE_AVAILABLE_STATUS_BAR_ITEM_DESC:
-        'כבה אפשרות זו כדי להסתיר את פריט "עדכון זמין" ולהפסיק את שליפת מספר הגרסה החדש ביותר',
     SHOW_RIBBON_ICON: "הצגת סמל בסרגל הצד",
     SHOW_RIBBON_ICON_DESC: "כבה אפשרות זו כדי להסתיר את סמל התוסף מסרגל הצד של Obsidian",
     ENABLE_FILE_MENU_REVIEW_OPTIONS: "הפעלת אפשרויות החזרה בתפריט הקובץ (למשל חזרה: קל, טוב, קשה)",
@@ -318,8 +315,6 @@ const he: IBaseLocale = {
 
     // StatusBarManager.ts
     OPEN_DECK_FOR_REVIEW: "פתיחת חפיסה לחזרה",
-    UPDATE_AVAILABLE: "עדכון זמין",
-
     // Statistics
     PERIOD_TITLE: "תקופה",
     PERIOD_DESC: "פרק הזמן שיוצג בתרשימים",

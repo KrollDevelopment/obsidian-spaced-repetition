@@ -157,6 +157,7 @@ describe("SettingsUtil", () => {
             flashcardCardOrder: null,
             flashcardDeckOrder: null,
             disableFileMenuReviewOptions: true,
+            showUpdateAvailableStatusBarItem: true,
         };
         upgradeSettings(settings);
         expect(settings).toEqual(DEFAULT_SETTINGS);
