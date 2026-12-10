@@ -5,6 +5,7 @@ import { StorageType } from "src/data/data-store/base/data-store";
 import { IFileModifier as IFileModifier } from "src/data/data-store/base/file-modifier";
 import { t } from "src/lang/helpers";
 import SRPlugin from "src/main";
+import { escapeRegexString } from "src/utils/strings";
 
 // TODO: Implement this for each data store
 
@@ -97,14 +98,14 @@ export class NoteDataFileModifier implements IFileModifier {
         await this.removeTagsFromFrontmatter(vault, file, tagsToDelete);
         await vault.process(file, (data) => {
             let newData = data;
-            for (const tagToDelete of tagsToDelete.sort((a, b) => b.length - a.length)) {
+            for (const tagToDelete of [...tagsToDelete].sort((a, b) => b.length - a.length)) {
+                if (!tagToDelete) continue;
+                const escapedTag = escapeRegexString(tagToDelete);
                 const regex = new RegExp(
-                    // eslint-disable-next-line no-useless-escape
-                    `(${tagToDelete}[\/[a-zA-z\-[0-9]*]*\/]*[a-zA-z\-[0-9]*]*)`,
-                    "gm",
+                    `${escapedTag}(?:/[\\p{L}\\p{N}_-]+)*(?![\\p{L}\\p{N}_/-])`,
+                    "gu",
                 );
                 newData = newData.replace(regex, "");
-                newData = newData.replace(tagToDelete, "");
             }
             return newData;
         });
