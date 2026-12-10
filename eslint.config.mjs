@@ -1,5 +1,4 @@
 import eslint from "@eslint/js";
-// import obsidianmd from "eslint-plugin-obsidianmd";
 import simpleImportSort from "eslint-plugin-simple-import-sort";
 import eslintPluginUnicorn from "eslint-plugin-unicorn";
 import tseslint from "typescript-eslint";
@@ -8,7 +7,6 @@ export default tseslint.config(
     eslint.configs.recommended,
     ...tseslint.configs.recommended,
     tseslint.configs.recommendedTypeChecked,
-    // ...obsidianmd.configs.recommended, // TODO: Enable this once we have a proper code base
     {
         languageOptions: {
             parserOptions: {
@@ -23,7 +21,7 @@ export default tseslint.config(
             "prefer-const": "error",
             "prefer-rest-params": "warn",
             "prefer-spread": "warn",
-            "@typescript-eslint/await-thenable": "warn",
+            "@typescript-eslint/await-thenable": "error",
             "@typescript-eslint/ban-ts-comment": "warn",
             "@typescript-eslint/no-array-constructor": "warn",
             "@typescript-eslint/no-array-delete": "warn",
@@ -33,12 +31,12 @@ export default tseslint.config(
             "@typescript-eslint/no-empty-object-type": "warn",
             "@typescript-eslint/no-explicit-any": "warn",
             "@typescript-eslint/no-extra-non-null-assertion": "warn",
-            "@typescript-eslint/no-floating-promises": "warn",
+            "@typescript-eslint/no-floating-promises": "error",
             "@typescript-eslint/no-for-in-array": "warn",
             "no-implied-eval": "error",
             "@typescript-eslint/no-implied-eval": "warn",
             "@typescript-eslint/no-misused-new": "warn",
-            "@typescript-eslint/no-misused-promises": "warn",
+            "@typescript-eslint/no-misused-promises": "error",
             "@typescript-eslint/no-namespace": "warn",
             "@typescript-eslint/no-non-null-asserted-optional-chain": "warn",
             "@typescript-eslint/no-redundant-type-constituents": "warn",
