@@ -88,6 +88,7 @@ export default class ContentManager {
 
     private lastPressedOnProcessReview: number = 0;
     private pendingResumeTimeout: number | null = null;
+    private hasModifiedCardsInSingleNoteSession: boolean = false;
 
     constructor(
         app: App,
@@ -136,6 +137,12 @@ export default class ContentManager {
         this.deckContainer.closeList();
         this.cardContainer.closeSession();
         this.uiManager.setUIState(UIState.Closed);
+        if (this.hasModifiedCardsInSingleNoteSession) {
+            this.hasModifiedCardsInSingleNoteSession = false;
+            void this.dataManager.sync();
+        } else if (this.dataManager.isOsrCoreLoaded()) {
+            this.uiManager.updateStatusBar();
+        }
     }
 
     public async open() {
@@ -275,6 +282,7 @@ export default class ContentManager {
         this.pendingResumeTimeout = window.setTimeout(() => {
             if (this.reviewSequencer === null) return;
             this.reviewSequencer.refreshCurrentDeck();
+            this.uiManager.updateStatusBar();
             void this._showNextCard();
         }, delayMs + 50);
     }
@@ -343,6 +351,7 @@ export default class ContentManager {
             async () => {
                 if (this.sessionData === null || this.reviewSequencer === null) return;
                 await this.reviewSequencer.deleteCurrentCardFromNote();
+                this._notifyCardCountChanged();
                 await this._showNextCard();
             },
         ).open();
@@ -492,7 +501,20 @@ export default class ContentManager {
         this.lastPressedOnProcessReview = timeNow;
 
         await this.reviewSequencer.processReview(response);
+        this._notifyCardCountChanged();
         await this._showNextCard();
+    }
+
+    private _notifyCardCountChanged(): void {
+        if (
+            this.reviewQueueLoader.getSingleNote() !== null &&
+            this.reviewMode === FlashcardReviewMode.Review
+        ) {
+            this.hasModifiedCardsInSingleNoteSession = true;
+            void this.dataManager.sync();
+        } else {
+            this.uiManager.updateStatusBar();
+        }
     }
 
     // MARK: Deck button handlers

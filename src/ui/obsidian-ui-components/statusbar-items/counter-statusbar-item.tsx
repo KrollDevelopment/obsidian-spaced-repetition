@@ -4,6 +4,8 @@ import { StatusBarItemPurpose } from "src/ui/status-bar-manager";
 
 export default class CounterStatusBarItem extends TextStatusBarItem {
     protected count: number = 0;
+    private readonly label: string;
+
     constructor(
         plugin: SRPlugin,
         type: StatusBarItemPurpose,
@@ -18,20 +20,18 @@ export default class CounterStatusBarItem extends TextStatusBarItem {
             onClick?: () => unknown;
         },
     ) {
+        const label = props.text.trimStart();
         super(plugin, type, {
             ...props,
-            text: `${props.count} ${props.text}`,
+            text: `${props.count} ${label}`,
         });
         this.count = props.count;
+        this.label = label;
     }
 
     setCounter(count: number): void {
-        const oldCount = this.count;
         this.count = count;
-        if (typeof this.text === "string") {
-            const textWithoutCount = this.text.replace(oldCount.toString(), "");
-            this.setText(`${this.count}${textWithoutCount}`);
-        }
+        this.setText(`${this.count} ${this.label}`);
     }
 
     getCount(): number {

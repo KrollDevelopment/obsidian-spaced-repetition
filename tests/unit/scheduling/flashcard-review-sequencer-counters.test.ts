@@ -9,6 +9,7 @@ import {
 } from "src/data/data-structures/deck/deck-tree-iterator";
 import { TopicPath } from "src/data/data-structures/deck/topic-path";
 import { DEFAULT_SETTINGS, SRSettings } from "src/data/settings";
+import { RepItemState, ReviewResponse } from "src/scheduling/algorithms/base/repetition-item";
 import { SRAlgorithm } from "src/scheduling/algorithms/base/sr-algorithm";
 import { CardDueDateHistogram } from "src/scheduling/due-date-histogram";
 import {
@@ -129,8 +130,40 @@ describe("FlashcardReviewSequencer - Bidirectional Deletion", () => {
             TopicPath.getTopicPathFromTag("#flashcards"),
         );
 
-        // Should be 0
+        // Should be 2
         expect(statsAfterDelete.newCount).toEqual(2);
         expect(statsAfterDelete.cardsInQueueCount).toEqual(2);
+    });
+
+    test("Remaining distinct card count decrements as cards are completed", async () => {
+        const text: string = "#flashcards Q1::A1\n#flashcards Q2::A2\n#flashcards Q3::A3";
+        const c: TestContext = TestContext.Create(
+            orderDueFirstSequential,
+            FlashcardReviewMode.Review,
+            DEFAULT_SETTINGS,
+            text,
+        );
+        const deckTree = await SampleItemDecks.createDeckFromFile(c.file, new TopicPath(["Root"]));
+        const remainingDeckTree = DeckTreeFilter.filterForRemainingRepItems(
+            c.questionPostponementList,
+            deckTree,
+            c.reviewMode,
+        );
+        c.reviewSequencer.setDeckTree(deckTree, remainingDeckTree);
+
+        expect(remainingDeckTree.getDistinctRepItemCount(RepItemState.AnyItem, true)).toEqual(3);
+
+        await c.reviewSequencer.processReview(ReviewResponse.Good);
+        expect(remainingDeckTree.getDistinctRepItemCount(RepItemState.AnyItem, true)).toEqual(2);
+
+        // Reset keeps the card in the queue
+        await c.reviewSequencer.processReview(ReviewResponse.Reset);
+        expect(remainingDeckTree.getDistinctRepItemCount(RepItemState.AnyItem, true)).toEqual(2);
+
+        await c.reviewSequencer.processReview(ReviewResponse.Easy);
+        expect(remainingDeckTree.getDistinctRepItemCount(RepItemState.AnyItem, true)).toEqual(1);
+
+        await c.reviewSequencer.processReview(ReviewResponse.Hard);
+        expect(remainingDeckTree.getDistinctRepItemCount(RepItemState.AnyItem, true)).toEqual(0);
     });
 });

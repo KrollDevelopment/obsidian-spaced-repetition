@@ -123,7 +123,7 @@ export class UIManager {
         if (settings.showStatusBar) {
             if (this.plugin.dataManager.osrCore.remainingDeckTree !== null) {
                 this.statusBarManager.setCount(
-                    this.plugin.dataManager.osrCore.remainingDeckTree.getRepItemCount(
+                    this.plugin.dataManager.osrCore.remainingDeckTree.getDistinctRepItemCount(
                         RepItemState.AnyItem,
                         true,
                     ),
